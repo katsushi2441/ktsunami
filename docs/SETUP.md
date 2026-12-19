@@ -11,6 +11,17 @@ PostGIS も Docker も要りません。Python と GDAL だけで動きます。
 
 ## 2. 展開と依存
 
+GitHub から取得する場合:
+
+```bash
+git clone https://github.com/katsushi2441/ktsunami.git
+cd ktsunami
+python3 -m venv .venv
+.venv/bin/pip install fastapi "uvicorn[standard]" requests
+```
+
+配布 zip で受け取った場合:
+
 ```bash
 unzip ktsunami.zip -d /opt/ktsunami
 cd /opt/ktsunami
@@ -30,7 +41,8 @@ python3 -m venv .venv
 - 沿岸のある都道府県を順に取得します（全国で30〜60分。生zipは `data/raw/` に残ります）
 - **整備年度は県ごとに違います。** スクリプトが新しい年度から自動で探し、
   見つかった年度をその県のデータ時点として記録します
-- 特定の県だけなら `--pref 23` のように指定できます（23=愛知）
+- 特定の県だけなら `--pref 23` のように指定できます（23=愛知）。まず1県で試すなら
+  `.venv/bin/python scripts/load_a40.py --fresh --pref 23`（愛知県は生zip 約100MB・数十秒）
 
 成功すると県ごとの件数と時点が出ます:
 
@@ -43,10 +55,18 @@ python3 -m venv .venv
 ## 4. 起動
 
 ```bash
-.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 18380
+.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 18380
 ```
 
-常駐は `systemd/ktsunami.service` のパスを書き換えて設置します。
+`127.0.0.1` はそのサーバーの中からだけ開けます。ほかの機械から開く場合だけ `--host 0.0.0.0` にし、
+ファイアウォールで届く範囲を絞ってください。
+
+起動時に `muni_stats を読めません（地域ページは主要都市のみ）` と出ますが、住所判定には影響しません。
+地域ページ（市区町村ごとの避難所の浸水想定）まで作る場合は `scripts/build_muni_stats.py` を実行します。
+このスクリプトは避難所マップ（krefuge）のデータベースを使うので、先に krefuge を取得して
+`data/krefuge.db` を作り（krefuge の `docs/SETUP.md` の 3.・4.）、スクリプト冒頭の `KREFUGE = "..."` をその絶対パスに直してください。
+
+常駐は `systemd/ktsunami.service` のパスを書き換えて設置します（`WorkingDirectory` と `ExecStart` が `/opt/ktsunami` になっているので、`git clone` した場所に直します）。
 
 ```bash
 cp systemd/ktsunami.service ~/.config/systemd/user/
@@ -64,6 +84,14 @@ curl 'http://127.0.0.1:18380/healthz'
 
 curl -G 'http://127.0.0.1:18380/api/check' --data-urlencode 'q=宮城県石巻市中央'
 ```
+
+日本語の住所は必ず `-G --data-urlencode` で渡します（URL にそのまま書くとアプリが受け付けません）。
+
+愛知県だけ取り込んだ場合の確認例:
+
+- `q=愛知県弥富市鍋田町` → `"inundated":true`、`"depth_label":"1m以上 ～ 2m未満"`、`"data_vintage":"2023-03-31"`
+- `q=愛知県名古屋市中川区富田町大字千音寺` → `"inundated":false`、`"pref_covered":true`（収録県の区域外）
+- `q=宮城県石巻市中央` → `"pref_covered":false` と「収録されていません」の `note`（取り込んでいない県は区域外と言わない）
 
 ## 6. レンタルサーバーから公開する (任意)
 
