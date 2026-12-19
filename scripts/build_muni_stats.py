@@ -9,13 +9,15 @@ A40（津波浸水想定）は**市区町村コードを持たない**。都道�
 「その市区町村の指定緊急避難場所のうち何件が浸水想定区域内にあるか」であり、
 避難先そのものが浸水する想定かどうかという、確かめられる事実。ページにもそう書く。
 
-  cd /home/kojima/work/ktsunami && /usr/bin/python3 scripts/build_muni_stats.py
+  cd ktsunami && .venv/bin/python scripts/build_muni_stats.py
 """
 import os, json, sqlite3, collections
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB = os.path.join(ROOT, "data", "ktsunami.db")
-KREFUGE = "/home/kojima/work/krefuge/data/krefuge.db"
+# Kurage 避難所マップ（krefuge）を並べて取得しておく。別の場所なら KTSUNAMI_KREFUGE_DIR で指定
+KREFUGE_DIR = os.environ.get("KTSUNAMI_KREFUGE_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "krefuge"))
+KREFUGE = os.path.join(KREFUGE_DIR, "data", "krefuge.db")
 
 DDL = """
 CREATE TABLE IF NOT EXISTS muni_stats (
@@ -52,7 +54,7 @@ def main():
 
     # krefuge の判定ロジックをそのまま使う（重複実装しない）
     import sys
-    sys.path.insert(0, "/home/kojima/work/krefuge/scripts")
+    sys.path.insert(0, os.path.join(KREFUGE_DIR, "scripts"))
     from muni import load_canon, extract, PREFS
     code_by_pref = {p: f"{i+1:02d}" for i, p in enumerate(PREFS)}
     _, canon = load_canon(KREFUGE)
