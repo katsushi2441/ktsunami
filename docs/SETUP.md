@@ -42,7 +42,7 @@ python3 -m venv .venv
 - **整備年度は県ごとに違います。** スクリプトが新しい年度から自動で探し、
   見つかった年度をその県のデータ時点として記録します
 - 特定の県だけなら `--pref 23` のように指定できます（23=愛知）。まず1県で試すなら
-  `.venv/bin/python scripts/load_a40.py --fresh --pref 23`（愛知県は生zip 約100MB・数十秒）
+  `.venv/bin/python scripts/load_a40.py --fresh --pref 23`（愛知県は生zip 約90MB・数十秒）
 
 成功すると県ごとの件数と時点が出ます:
 
