@@ -49,6 +49,43 @@ function exb_about_html() {
 EXB_ABOUT;
 }
 
+// 電子書籍『ハザードマップと防災AIチャットボットを作って分かったこと』の案内（2026-12-21・khazard/kflood と同じ型）。
+// kurage.exbridge.jp で動いているときだけ出す。お客さまが自社のドメインに置いた版・proto などでは空を返す。
+function kbook_box_html($where) {
+    $host = strtolower((string)preg_replace('/:\d+$/', '', isset($_SERVER['HTTP_HOST']) ? (string)$_SERVER['HTTP_HOST'] : ''));
+    if ($host !== 'kurage.exbridge.jp') return '';
+    $where = preg_replace('/[^a-z0-9]/', '', strtolower((string)$where));
+    if ($where === '') $where = 'top';
+    $u = 'https://www.exdirect.net/mind/hazardmap-bousai-ai#ref=ktsunami-' . $where . '-book';
+    return '<!-- kbook-box --><a href="' . htmlspecialchars($u, ENT_QUOTES, 'UTF-8') . '" class="kbook-box noprint" style="display:flex;gap:14px;align-items:center;max-width:1000px;margin:16px auto;padding:14px 16px;box-sizing:border-box;text-decoration:none;color:#1f2d38;border:2px solid #ecd9a6;border-radius:12px;background:#fffaf0;text-align:left">'
+        . '<img src="https://www.exdirect.net/mind/pub/hazardmap-bousai-ai/cover.jpg" alt="電子書籍『ハザードマップと防災AIチャットボットを作って分かったこと』の表紙" width="72" height="115" loading="lazy" style="width:72px;height:auto;flex:none;border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.15)">'
+        . '<span style="display:block;min-width:0"><span style="display:block;font-size:12px;font-weight:700;color:#7a5a00">防災データの調査と提言の本</span>'
+        . '<span style="display:block;font-size:17px;font-weight:800;line-height:1.45;color:#1f2d38;margin:2px 0 4px">ハザードマップと防災AIチャットボットを作って分かったこと</span>'
+        . '<span style="display:block;font-size:13.5px;line-height:1.7;color:#33414d">国と自治体のオープンデータを API で集めて、この地図のような防災のシステムを作り、市区町村の資料と突き合わせた記録です。国のデータが自治体の更新から遅れていることや、住所で引けない PDF のハザードマップなど、作って分かったことと、国と自治体への提言をまとめました。</span>'
+        . '<span style="display:inline-block;margin-top:6px;font-size:13.5px;font-weight:700;color:#0b5d8f">本の中身を見る ▸</span></span></a><!-- /kbook-box -->' . '<p class="noprint" style="max-width:1000px;margin:-8px auto 16px;padding:0 4px;box-sizing:border-box;font-size:13px;line-height:1.7;color:#33414d;text-align:left">この本のもとになった調べの一部は、ブログ <a href="https://exbridge.jp/vibeblog/2026-12-19-hazardmap-bousai-ai-chatbot-tsukutte-wakatta.html#ref=kurage-ktsunami-exbridge-blog">ハザードマップと防災AIチャットボットを作って分かったこと（exbridge.jp）</a> にも書いています。</p>';
+}
+
+// 停電への備えの案内（2026-12-21）。X-Direct（www.exdirect.net）の停電対策の記事・電菱/未来舎の電源機器と、
+// 電子書籍『サブバッテリーの組み方』へ。ref は kurage-ktsunami-<行き先>。kurage.exbridge.jp で動いているときだけ出す。
+function kteiden_box_html() {
+    $host = strtolower((string)preg_replace('/:\d+$/', '', isset($_SERVER['HTTP_HOST']) ? (string)$_SERVER['HTTP_HOST'] : ''));
+    if ($host !== 'kurage.exbridge.jp') return '';
+    $r = 'kurage-ktsunami-';
+    $btn = 'display:inline-block;margin:6px 8px 0 0;padding:7px 14px;border-radius:999px;background:#fff;border:1px solid #e0b84a;color:#7a4a00;font-weight:700;font-size:13.5px;line-height:1.4;text-decoration:none';
+    return '<!-- kteiden-box --><aside class="kteiden-box noprint" aria-label="停電への備え" style="max-width:1000px;margin:16px auto;padding:14px 16px;box-sizing:border-box;border:2px solid #f0b429;border-radius:12px;background:#fff8e1;color:#1f2d38;text-align:left;overflow-wrap:anywhere">'
+        . '<span style="display:block;font-size:12px;font-weight:700;color:#7a5a00">停電への備え</span>'
+        . '<span style="display:block;font-size:17px;font-weight:800;line-height:1.45;margin:2px 0 4px">停電のときに、バッテリーから家電の電気を取る</span>'
+        . '<span style="display:block;font-size:13.5px;line-height:1.7;color:#33414d">地震や津波のあとは、停電が長く続くことがあります。バッテリーと正弦波インバーターがあれば、スマートフォンの充電や照明に使えます。このサイトを運営するエクスブリッジの通販 X-Direct（エックスダイレクト）で、電菱・未来舎のインバーターや充電器を扱っています。</span>'
+        . '<span style="display:block">'
+        . '<a href="https://www.exdirect.net/guide/teiden-sonae-inverter-ups#ref=' . $r . 'exdirect-guide" style="' . $btn . '">停電への備え方を読む →</a>'
+        . '<a href="https://www.exdirect.net/product-group/904#ref=' . $r . 'exdirect-denryo" style="' . $btn . '">電菱の電源機器 →</a>'
+        . '<a href="https://www.exdirect.net/product-group/905#ref=' . $r . 'exdirect-miraisha" style="' . $btn . '">未来舎の電源機器 →</a></span>'
+        . '<a href="https://www.exdirect.net/mind/sub-battery#ref=' . $r . 'exdirect-subbattery" style="display:flex;gap:12px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px dashed #e0b84a;text-decoration:none;color:#1f2d38">'
+        . '<img src="https://www.exdirect.net/mind/pub/sub-battery/cover.jpg" alt="電子書籍『サブバッテリーの組み方』の表紙" width="48" height="77" loading="lazy" style="width:48px;height:auto;flex:none;border-radius:3px;box-shadow:0 2px 6px rgba(0,0,0,.15)">'
+        . '<span style="display:block;min-width:0;font-size:13.5px;line-height:1.6"><b style="font-size:14.5px">電子書籍『サブバッテリーの組み方』</b><br>使う電気の量からバッテリーの容量を計算し、走行充電器・インバーターをつなぐまでを配線図つきでまとめました。<span style="font-weight:700;color:#0b5d8f">本の中身を見る ▸</span></span></a>'
+        . '</aside><!-- /kteiden-box -->';
+}
+
 $ch = curl_init($BACKEND . $path . $qs);
 $headers = array('X-Forwarded-Proto: https', 'X-Forwarded-Host: kurage.exbridge.jp');
 if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) { $headers[] = 'X-Forwarded-For: ' . $_SERVER['HTTP_X_FORWARDED_FOR']; }
@@ -79,6 +116,16 @@ if (stripos((string)$status . implode('', headers_list()), 'text/html') !== fals
     // 再販パートナー募集の枠（中身は kurage_web/partner-bar.js。kurage.exbridge.jp 以外では何も出さない）
     $tag .= '<script src="https://kurage.exbridge.jp/partner-bar.js" defer></script>';
     $body = str_replace('</head>', $tag . '</head>', $body);
+    // 電子書籍と停電への備えの案内（kurage.exbridge.jp だけ）。住所の判定結果（#r の入った枠）の直下に、ほかの画面は本文の最後に。地図の画面には出さない
+    $__seg = strtok(trim($path, '/'), '/');
+    if ($__seg !== 'map' && ($__book = kbook_box_html($__seg === false ? 'top' : $__seg)) !== '') {
+        $__book .= kteiden_box_html();
+        $__p = strpos($body, '<div class="res" id="r"></div>');
+        if ($__p !== false) { $__p = strpos($body, '</div>', $__p + strlen('<div class="res" id="r"></div>')); if ($__p !== false) { $__p += 6; } }
+        if ($__p === false) { $__p = strripos($body, '</main>'); }
+        if ($__p === false) { $__p = strripos($body, '</body>'); }
+        if ($__p !== false) { $body = substr_replace($body, $__book, $__p, 0); }
+    }
     // 「エクスブリッジについて」の欄を本文の最後（</body> の直前）に。当社のサイト以外では空
     $__about = exb_about_html();
     $__p = strripos($body, '</body>');
